@@ -1,30 +1,44 @@
 import React, { PropsWithChildren } from "react"
-import { WidgetDefinition, WidgetPosition } from "@/components/widgets/types";
+import { WidgetPosition } from "@/components/widgets/types";
 
-type WidgetContextValue = {
+type WidgetContextValue<T = any, R = any> = {
     position: WidgetPosition
-    setPosition: (position: WidgetPosition) => void
+    setPosition: (position: WidgetPosition) => void,
+    value: T,
+    evaluate: (value: T) => R,
 }
 
-type WidgetContextProps = {
+type WidgetContextProps<T = any> = {
     position: WidgetPosition
+    value: T,
+    evaluate: (value: T) => void,
 }
 
 const widgetContextDefaultValue = {
     position: {x: NaN, y: NaN},
     setPosition: () => {},
+    value: undefined,
+    evaluate: () => {},
 }
 
 export const WidgetContext = React.createContext<WidgetContextValue>(widgetContextDefaultValue);
 
-export function WidgetProvider({children, position}: WidgetContextProps & PropsWithChildren) {
-    const [_position, setPosition] = React.useState<WidgetPosition>(position)
+export function WidgetProvider<T = any>({children, position, value, evaluate}: WidgetContextProps & PropsWithChildren) {
+    const [_position, setPosition] = React.useState<WidgetPosition>(position);
+    const [_value, setValue] = React.useState<T>(value);
     const Provider = WidgetContext.Provider;
+
+    React.useEffect(() => {
+        setValue(value);
+    }, [value]);
+
     return (
         <Provider
             value={{
                 position: _position,
-                setPosition
+                setPosition,
+                value,
+                evaluate
             }}
         >
             {children}

@@ -1,17 +1,19 @@
-import { ComponentProps, ComponentPropsWithRef, PropsWithChildren } from "react"
+import { ComponentPropsWithRef } from "react"
 import { Box } from "@mui/material";
 import React from "react";
-import { WidgetPosition, WidgetType } from "./types";
+import { WidgetPosition } from "./types";
 import { WidgetProvider } from "@/components/widgets/WidgetProvider";
 
-export type WidgetProps = {
+export type WidgetProps<T, R> = {
     locked?: boolean,
     position: WidgetPosition,
     width?: number,
     height?: number,
+    value: T,
+    evaluate: (value: T) => R,
 } & ComponentPropsWithRef<typeof Box>;
 
-export function Widget({children, className, sx, locked = false, height = 1, width = 1, position, ...rest}: WidgetProps) {
+export function Widget<T = any, R = any>({children, className, sx, locked = false, height = 1, width = 1, position, value, evaluate, ...rest}: WidgetProps<T, R>) {
     const [_locked, setLocked] = React.useState<boolean>(locked);
     const [_position, setPosition] = React.useState<WidgetPosition>(position);
     const _sx = {
@@ -21,9 +23,8 @@ export function Widget({children, className, sx, locked = false, height = 1, wid
         gridColumn: `${position.x} / span ${width}`,
         gridRow: `${position.y} / span ${height}`,
     };
-    console.log(_sx);
     return (
-        <WidgetProvider position={position}>
+        <WidgetProvider<T> position={position} value={value} evaluate={evaluate}>
             <Box
                 className={className}
                 sx={_sx}
